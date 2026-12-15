@@ -168,9 +168,9 @@ export function createRaceScene(o: Options) {
     const q = qRaw * qRaw * (3 - 2 * qRaw);
     if (q > 0.01) idle += dt * 0.018 * q;
 
-    // Dwell mapping: the car slows at each of the seven screens.
-    const c0 = 0.62 / 7, A = 0.72;
-    const dwell = chase - (A / (14 * Math.PI)) * (Math.sin(14 * Math.PI * (chase - c0)) + Math.sin(14 * Math.PI * c0));
+    // Dwell mapping: the car slows at each project screen.
+    const NP = projects.length, c0 = 0.62 / NP, A = 0.72, k = 2 * Math.PI * NP;
+    const dwell = chase - (A / k) * (Math.sin(k * (chase - c0)) + Math.sin(k * c0));
     const prev = cu;
     cu += (Math.min(0.985, Math.max(0, dwell)) + idle - cu) * 0.055;
     const du = cu - prev;
@@ -220,7 +220,7 @@ export function createRaceScene(o: Options) {
     // Sector and caption mode; tell React only on change.
     const nextMode: Mode = q > 0.45 ? 'map' : 'race';
     const lapU = ((cu % 1) + 1) % 1;
-    const nextFront = Math.min(6, Math.floor(lapU * 7));
+    const nextFront = Math.min(projects.length - 1, Math.floor(lapU * projects.length));
     if (nextMode !== mode || (nextMode === 'race' && nextFront !== front)) {
       mode = nextMode;
       if (mode === 'race') front = nextFront;

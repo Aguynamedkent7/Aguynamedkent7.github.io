@@ -15,8 +15,8 @@
   "kerbs": { "everyNSamples": 3, "lookAhead": 10, "minAngleRad": 0.075, "size": [1.0, 0.1, 1.45], "offsetFromEdge": 0.5 },
   "floodlights": { "everyNSamples": 70, "offsetFromEdge": 6, "height": 9.3 },
   "boards": {
-    "count": 7,
-    "positionU": "(index + 0.62) / 7",
+    "count": 8,
+    "positionU": "(index + 0.62) / count",
     "offsetFromEdge": 6.5,
     "side": "outside (away from the circuit centroid)",
     "screenSize": [14.4, 9],

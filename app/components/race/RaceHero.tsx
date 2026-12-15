@@ -1,5 +1,6 @@
 'use client';
 
+import { projects } from '../../content';
 import dynamic from 'next/dynamic';
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { gsap } from 'gsap';
@@ -59,7 +60,7 @@ export default function RaceHero() {
       if (cap.current) cap.current.style.opacity = c;
       if (map.current?.parentElement) map.current.parentElement.style.opacity = c;
       // Until the scene is running, approximate the sector from scroll position.
-      if (!live.current) onState(Math.min(6, Math.floor((p / 0.8) * 7)), p > 0.88 ? 'map' : 'race');
+      if (!live.current) onState(Math.min(projects.length - 1, Math.floor((p / 0.8) * projects.length)), p > 0.88 ? 'map' : 'race');
     };
     const st = ScrollTrigger.create({
       trigger: host.current, start: 'top top', end: 'bottom bottom',

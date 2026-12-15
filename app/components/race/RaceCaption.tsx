@@ -3,6 +3,8 @@ import type { RefObject } from 'react';
 import { projects } from '../../content';
 import type { Mode } from './scene/createRaceScene';
 
+const NUM = ['', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten'];
+
 /** Caption panel: the project for the current sector, or the overview text after the lap. */
 export default function RaceCaption({ front, mode, panel }: {
   front: number; mode: Mode; panel: RefObject<HTMLDivElement | null>;
@@ -13,7 +15,7 @@ export default function RaceCaption({ front, mode, panel }: {
   return (
     <div ref={panel} className="race-cap panel">
       <div className="race-cap-head">
-        <span className="caption">{race ? `SECTOR ${front + 1} / 7` : 'TRACK MAP / FULL LAP'}</span>
+        <span className="caption">{race ? `SECTOR ${front + 1} / ${projects.length}` : 'TRACK MAP / FULL LAP'}</span>
         <div className="race-dots" aria-hidden="true">
           {projects.map((x, i) => <span key={x.pos} className={!race || i === front ? 'on' : ''} data-wide={race && i === front} />)}
         </div>
@@ -38,7 +40,7 @@ export default function RaceCaption({ front, mode, panel }: {
           <div key="map" className="race-cap-body swap">
             <div className="race-cap-name">Projects</div>
             <p className="race-cap-text">
-              Seven builds, one lap. Hover a screen to inspect it, or keep scrolling for the full breakdown.
+              {NUM[projects.length] ?? projects.length} builds, one lap. Hover a screen to inspect it, or keep scrolling for the full breakdown.
             </p>
             <a className="race-cap-link" href="#work">
               See all projects <ArrowDown size={14} aria-hidden="true" />

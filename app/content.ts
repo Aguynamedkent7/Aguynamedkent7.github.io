@@ -60,6 +60,10 @@ export const projects: Project[] = [
     body: 'A real-time chat app with rooms and channels, built on WebSockets for full-duplex messaging over one persistent connection.',
     tags: ['React', 'Socket.IO', 'Express', 'Supabase'], url: 'https://talk.deezcord.online',
     github: 'https://github.com/seodowa/Deezcord' },
+  { pos: 'P8', name: 'Happsay', category: 'Web app / Productivity',
+    body: 'A time management platform designed to combat procrastination and improve productivity.',
+    tags: ['React', 'TypeScript', 'Vite', 'Tailwind CSS'], url: 'https://happsay-frontend.vercel.app',
+    github: 'https://github.com/Aguynamedkent7/Happsay_frontend' },
 ];
 
 export const experience = [
