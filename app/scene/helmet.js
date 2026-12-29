@@ -30,6 +30,7 @@ export async function startHelmet() {
   const LIV = [
     ['#f3ead3', '#0b6b47', '#ffcf1a', '#0c4a35', '#f7f1e1', ''],
     ['#f6f3ee', '#17171a', '#e0243c', '#c4213a', '#ffffff', 'Karsayo'],
+    ['#c4dde8', '#15191d', '#ffc61a', '#8fbdd2', '#10181d', 'NaviSayo'],
     ['#17181a', '#f4c21c', '#f8f4e8', '#f4bd14', '#17181a', 'GastoSayo'],
     ['#c51f2c', '#121214', '#f3efe8', '#1b1a1d', '#f6f1ea', 'HRIS'],
     ['#f2f5f8', '#1263b8', '#59c4ff', '#0a2486', '#ffffff', 'Wi-Fi Portal'],

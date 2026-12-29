@@ -16,7 +16,7 @@ export type Project = {
   tags: string[];
   url?: string;
   github?: string;
-  /** Screenshot in public/projects. The five leads play theirs inside the helmet visor. */
+  /** Screenshot in public/projects. The leads play theirs inside the helmet visor. */
   image?: { src: string; width: number; height: number };
   /** Leads get a full page and their own livery: keep LIV in app/scene/helmet.js in the same order. */
   lead?: boolean;
@@ -27,6 +27,9 @@ export const projects: Project[] = [
     body: "A multi-tenant car rental platform for vehicle owners in the Philippines. Each operator gets a branded booking portal, a calendar that can't double-book, and ID checks before a booking is confirmed.",
     tags: ['Next.js', 'TypeScript', 'Supabase', 'Tailwind CSS'], url: 'https://karsayo.online',
     github: 'https://github.com/Aguynamedkent7/Karsayo' },
+  { name: 'NaviSayo', lead: true, image: { src: '/projects/navisayo.webp', width: 1280, height: 800 },
+    body: 'A trip planner for Filipino drivers that shows the fuel cost before you leave, for your own vehicle, using weekly Department of Energy prices. It finds the cheapest station on the way, keeps motorcycles off expressways and gives voice directions. In development.',
+    tags: ['React Native', 'Expo', 'TypeScript', 'PostGIS', 'Supabase', 'MapLibre'] },
   { name: 'GastoSayo', lead: true, image: { src: '/projects/gastosayo.webp', width: 1280, height: 800 },
     body: 'An Android expense tracker for Filipinos that logs spending on its own from bank and e-wallet notifications, even with the app closed. About 10,000 lines of strict TypeScript, 67 unit tests, and a safe-to-spend-today budget built from fixed rules.',
     tags: ['React Native', 'Expo', 'TypeScript', 'Drizzle', 'Supabase', 'Kotlin'],
@@ -43,9 +46,6 @@ export const projects: Project[] = [
     body: 'A web-based booking system for a local car rental business, written in TypeScript.',
     tags: ['Next.js', 'TypeScript', 'Supabase'], url: 'https://jrjc.vercel.app',
     github: 'https://github.com/seodowa/JRJC' },
-  { name: 'NaviSayo',
-    body: 'A route-based fuel cost and gas station price estimator for Filipino drivers. Plan the trip, know the cost before you leave.',
-    tags: ['React Native', 'Expo', 'TypeScript', 'Supabase', 'PostGIS'] },
   { name: 'Deezcord', lead: true, image: { src: '/projects/deezcord.webp', width: 1280, height: 674 },
     body: 'A real-time chat app with rooms and channels, built on WebSockets for full-duplex messaging over one persistent connection.',
     tags: ['React', 'Socket.IO', 'Express', 'Supabase'], url: 'https://talk.deezcord.online',
