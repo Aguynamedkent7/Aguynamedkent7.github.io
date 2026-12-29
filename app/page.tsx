@@ -1,149 +1,143 @@
-import Image from 'next/image';
-import { ArrowRight, ArrowUpRight, Download } from 'lucide-react';
-import Nav from './Nav';
-import RaceHero from './components/race/RaceHero';
-import TiltCard from './components/motion/TiltCard';
-import StackedCards from './components/motion/StackedCards';
-import VelocityMarquee from './components/motion/VelocityMarquee';
-import MagneticButton from './components/motion/MagneticButton';
-import { site, highlights, projects, experience, stack, type Project } from './content';
+/* eslint-disable @next/next/no-img-element -- static export: images are pre-sized webp, some are read by WebGL */
+import type { CSSProperties } from 'react';
+import Experience3D from './Experience3D';
+import { experience, projects, site, stack, type Project } from './content';
 
-function SectionHeader({ label, title, intro }: { label: string; title: string; intro?: string }) {
-  return (
-    <div className="section-header">
-      <div className="stack-14">
-        <span className="label">{label}</span>
-        <h2 className="h2">{title}</h2>
-      </div>
-      {intro && <p className="section-intro">{intro}</p>}
-    </div>
-  );
-}
+const leads = projects.filter((p) => p.lead);
+const more = projects.filter((p) => !p.lead);
+const group = (...names: string[]) => stack.filter((s) => names.includes(s.group)).flatMap((s) => s.items).join(', ');
 
-function ProjectLinks({ p }: { p: Project }) {
+const sides = [
+  ['Front', 'Name on the visor'],
+  ['Frontend', group('Frontend')],
+  ['Tooling', group('Tooling')],
+  ['Backend', group('Backend', 'Data')],
+];
+
+/** One racing line across the sideways track, shifted down by `y`. */
+const road = (y: number) =>
+  `M-40 ${430 + y} C 420 ${430 + y}, 520 ${120 + y}, 900 ${150 + y} S 1420 ${560 + y}, 1900 ${520 + y} S 2500 ${90 + y}, 3000 ${160 + y} S 3560 ${470 + y}, 4060 ${400 + y}`;
+
+function Links({ p }: { p: Project }) {
   if (!p.url && !p.github) return null;
   return (
-    <div className="project-links">
-      {p.url && (
-        <a href={p.url} target="_blank" rel="noopener noreferrer" className="link-accent">
-          {new URL(p.url).host} <ArrowUpRight size={16} aria-hidden="true" />
-        </a>
-      )}
-      {p.github && (
-        <a href={p.github} target="_blank" rel="noopener noreferrer" className="link-muted">
-          Code <ArrowUpRight size={16} aria-hidden="true" />
-        </a>
-      )}
+    <div className="lk">
+      {p.url && <a data-roll="" href={p.url}>{`Visit ${new URL(p.url).host}`}</a>}
+      {p.github && <a data-roll="" href={p.github}>View code</a>}
     </div>
   );
 }
-
-function ProjectCard({ p }: { p: Project }) {
-  const variant = p.featured ? 'featured' : p.image ? 'image' : 'text';
-  return (
-    <TiltCard max={p.featured ? 5 : 9} className={`card project project--${variant} roll`}>
-      {p.image && (
-        <div className="project-shot lift">
-          <Image src={p.image} alt={`${p.name} screenshot`} width={1200} height={750} />
-        </div>
-      )}
-      <div className="project-body">
-        <div className="project-meta lift2">
-          <span className={p.featured ? 'pos pos--solid' : 'pos'}>{p.pos}</span>
-          <span>{p.category.toUpperCase()}</span>
-        </div>
-        <h3 className="project-title lift">{p.name}</h3>
-        <p className="project-text">{p.body}</p>
-        <div className="project-foot">
-          <div className="tags">
-            {p.tags.map((t) => <span key={t} className="tag">{t}</span>)}
-          </div>
-          <ProjectLinks p={p} />
-        </div>
-      </div>
-    </TiltCard>
-  );
-}
-
-const stackWords = (groups: string[]) =>
-  stack.filter((s) => groups.includes(s.group)).flatMap((s) => s.items);
 
 export default function Home() {
   return (
     <>
-      <Nav />
-      <main id="top">
-        <RaceHero />
-
-        {/* HIGHLIGHTS */}
-        <section className="highlights" aria-label="Highlights">
-          {highlights.map((h) => (
-            <div key={h.title} className="highlight">
-              <span className={h.accent ? 'highlight-title accent' : 'highlight-title'}>{h.title}</span>
-              <span className="highlight-sub">{h.sub}</span>
-            </div>
-          ))}
-        </section>
-
-        {/* PROJECTS */}
-        <section id="work" className="section">
-          <SectionHeader label="S1 / STARTING GRID" title="Projects"
-            intro="My own products and client builds, lined up by where they'd start on the grid." />
-          <div className="project-grid grid3d">
-            {projects.map((p) => <ProjectCard key={p.pos} p={p} />)}
+      <nav>
+        <h1>{site.name}</h1>
+        <a data-roll="" href="#projects">Projects</a>
+        <a data-roll="" className="o" href="#experience">Experience</a>
+        <a data-roll="" href="#contact">Contact</a>
+      </nav>
+      <main>
+        <div className="drive">
+          <div className="pin">
+            <div className="wash" />
+            <div className="big" aria-hidden="true"><i /><i /></div>
+            <canvas id="c" role="img" aria-label="A racing helmet. Move over it to sand the paint back to carbon, drag to turn it. Project screenshots play in the visor." />
           </div>
-        </section>
+          <div className="sheets">
+            <section className="cover" data-liv="0">
+              <div className="mast" aria-hidden="true">{site.masthead}</div>
+              <img className="poster" src="/helmet-poster.webp" alt="" width={782} height={900} />
+              <div className="line">
+                <p className="say">{site.role}</p>
+                <p>Open to remote junior roles.<span className="rub"> Rub the paint to see the stack underneath.</span></p>
+                <a className="btn" data-roll="" href={site.resume}>Open résumé</a>
+              </div>
+              <div className="turns" role="group" aria-label="Turn the helmet">
+                {sides.map(([name, text]) => (
+                  <button key={name}><b>{name}</b><span>{text}</span></button>
+                ))}
+              </div>
+            </section>
+            {leads.map((p, i) => (
+              <section key={p.name} className="room" data-liv={i + 1} id={i ? undefined : 'projects'}>
+                <div>
+                  {p.image && <img className="shot" data-shot="" src={p.image.src} width={p.image.width} height={p.image.height} alt={`${p.name} screenshot`} />}
+                  <h2 data-rise="">{p.name}</h2>
+                  <p data-rise="">{p.body}</p>
+                  <p className="t" data-rise="">{p.tags.join(', ')}</p>
+                  <Links p={p} />
+                </div>
+              </section>
+            ))}
+          </div>
+        </div>
 
-        {/* EXPERIENCE */}
-        <section id="experience" className="section">
-          <SectionHeader label="S2 / RACE HISTORY" title="Experience" />
-          <StackedCards items={experience} />
-        </section>
-
-        {/* STACK */}
-        <section id="stack" className="section section--stack">
-          <div className="stack-head">
-            <SectionHeader label="S3 / SETUP SHEET" title="Tech stack"
-              intro="What I reach for, tuned over real projects rather than tutorials." />
-            <dl className="stack-list">
-              {stack.map((s) => (
-                <div key={s.group}><dt>{s.group}</dt><dd>{s.items.join(', ')}</dd></div>
+        <section className="lane" id="more">
+          <div className="view">
+            <div className="track">
+              <svg className="road" viewBox="0 0 4000 640" preserveAspectRatio="none" aria-hidden="true">
+                <path pathLength={1} d={road(0)} stroke="#0b6b47" strokeWidth={74} />
+                <path pathLength={1} d={road(62)} stroke="#ffcf1a" strokeWidth={26} />
+                <path pathLength={1} d={road(92)} stroke="#0b6b47" strokeWidth={9} />
+              </svg>
+              <h2 data-stretch="">More projects</h2>
+              {more.filter((p) => p.image).map((p) => (
+                <article key={p.name} className="leg">
+                  <div className="pic" data-pan=""><img src={p.image!.src} width={p.image!.width} height={p.image!.height} alt={`${p.name} screenshot`} /></div>
+                  <div className="cap">
+                    <h3 data-rise="">{p.name}</h3>
+                    <p data-rise="">{p.body}</p>
+                    <p className="t">{p.tags.join(', ')}</p>
+                    <Links p={p} />
+                  </div>
+                </article>
               ))}
-            </dl>
+              {more.filter((p) => !p.image).map((p) => (
+                <article key={p.name} className="solo">
+                  <h3 data-rise="">{p.name}</h3>
+                  <p data-rise="">{p.body}</p>
+                  <p className="t">{p.tags.join(', ')}</p>
+                  <Links p={p} />
+                </article>
+              ))}
+            </div>
           </div>
-          <VelocityMarquee rows={[stackWords(['Frontend', 'Backend']), stackWords(['Data', 'Tooling'])]} />
         </section>
 
-        {/* CONTACT */}
-        <section id="contact" className="card contact reveal">
-          <div className="stack-20">
-            <span className="label">PIT LANE</span>
-            <h2 className="h2 h2--contact">Contact</h2>
-            <div className="contact-sub">Need a driver for your team?</div>
-            <p className="contact-text">
-              I&apos;m looking for junior full-stack, frontend or backend roles, remote first. Happy
-              to talk about your stack.
-            </p>
-          </div>
-          <div className="contact-actions">
-            <MagneticButton href={`mailto:${site.email}`} className="btn btn--solid btn--wide btn--big">
-              Email me <ArrowRight size={18} aria-hidden="true" />
-            </MagneticButton>
-            <a href={site.github} target="_blank" rel="noopener noreferrer" className="btn btn--outline btn--wide">
-              github.com/Aguynamedkent7 <ArrowUpRight size={18} aria-hidden="true" />
-            </a>
-            <a href="/resume.pdf" download="Kent Vincent Butaya - Resume.pdf" className="btn btn--outline btn--wide">
-              Download résumé <Download size={18} aria-hidden="true" />
-            </a>
+        <section className="exp" id="experience">
+          <div className="hold">
+            <canvas id="weave" aria-hidden="true" />
+            <h2>Experience</h2>
+            <ol>
+              {experience.map((job, i) => (
+                <li key={job.name} className="job" style={{ '--o': i ? 0 : 1 } as CSSProperties}>
+                  <button aria-expanded={!i}><strong>{job.name}</strong><span>{job.role}</span><span>{job.date}</span></button>
+                  <div className="more">
+                    <div>
+                      <p>{job.body}</p>
+                      <div className="figs">
+                        {job.figures.map(([big, small]) => <div key={big}><b>{big}</b><span>{small}</span></div>)}
+                      </div>
+                    </div>
+                  </div>
+                </li>
+              ))}
+            </ol>
           </div>
         </section>
       </main>
-
-      <footer className="footer">
-        <span>© {new Date().getFullYear()} {site.name}</span>
-        <div className="flag" aria-hidden="true" />
-        <span>Last seen: Rockport</span>
+      <div className="still" role="img" aria-label="Close view of the back of the helmet"><i /></div>
+      <footer className="pg end" id="contact">
+        <h2 data-stretch="">Contact</h2>
+        <p data-rise="">{site.contact}</p>
+        <a className="mail" data-roll="" href={`mailto:${site.email}`}>{site.email}</a>
+        <p className="lk" style={{ marginTop: 20 }}>
+          <a data-roll="" href={site.github}>GitHub</a>
+          <a data-roll="" href={site.resume}>Résumé</a>
+        </p>
       </footer>
+      <Experience3D />
     </>
   );
 }

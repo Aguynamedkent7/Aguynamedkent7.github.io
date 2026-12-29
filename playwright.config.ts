@@ -7,6 +7,6 @@ export default defineConfig({
   webServer: { command: 'npx serve out -l 4310', url: 'http://localhost:4310', reuseExistingServer: true },
   use: {
     baseURL: 'http://localhost:4310',
-    launchOptions: { executablePath: process.env.CHROME_PATH || undefined },
+    launchOptions: { executablePath: process.env.CHROME_PATH || undefined, args: ['--enable-unsafe-swiftshader'] },
   },
 });
