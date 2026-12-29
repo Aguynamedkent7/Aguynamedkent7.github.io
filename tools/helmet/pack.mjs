@@ -1,7 +1,7 @@
 // Simplify, quantise, delta-code into byte planes, gzip. Decoder: loadHelmet() in src/helmet.js
 import fs from 'fs'; import zlib from 'zlib'; import { MeshoptSimplifier as M, MeshoptEncoder as E } from 'meshoptimizer';
 await M.ready; await E.ready;
-const T = { paint: +process.argv[2] || 120000, visor: 12000, trim: 9000, liner: 6000 }, head = [], bufs = []; let off = 0;
+const T = { paint: +process.argv[2] || 44000, visor: 5000, trim: 3000 }, head = [], bufs = []; let off = 0;
 const rd = (k, e, C) => { const b = fs.readFileSync(`sc_${k}.${e}`); return new C(b.buffer.slice(b.byteOffset, b.byteOffset + b.length)); };
 const zig = v => (v << 1) ^ (v >> 31), planes = (a, n) => { const L = a.length, o = Buffer.alloc(L * n); for (let i = 0; i < L; i++) for (let b = 0; b < n; b++) o[b * L + i] = (a[i] >>> (8 * b)) & 255; return o; };
 for (const k in T) {

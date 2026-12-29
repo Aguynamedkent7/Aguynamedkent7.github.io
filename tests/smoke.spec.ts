@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 import { experience, projects } from '../app/content';
 
 test('page has every section, project and role as real text', async ({ page }) => {
@@ -39,5 +39,71 @@ test.describe('reduced motion', () => {
     await page.goto('/');
     await expect(page.locator('.exp.flat')).toBeAttached();
     await expect(page.getByText('commits in the first four weeks')).toBeVisible();
+  });
+});
+
+test.describe('snapping', () => {
+  const y = (page: Page) => page.evaluate(() => Math.round(scrollY));
+  const rest = async (page: Page) => { await page.waitForTimeout(1500); return y(page); };
+
+  test('one wheel notch glides to the next project, not instantly', async ({ page }) => {
+    await page.goto('/');
+    await expect(page.locator('html.snap')).toBeAttached();
+    const vh = await page.evaluate(() => innerHeight);
+    await page.mouse.move(400, 300);
+    await page.mouse.wheel(0, 120);
+    await page.waitForTimeout(350);
+    const mid = await y(page);
+    expect(mid).toBeGreaterThan(5);
+    expect(mid).toBeLessThan(vh - 5);
+    expect(await rest(page)).toBe(vh);
+    await page.mouse.wheel(0, -120);
+    expect(await rest(page)).toBe(0);
+  });
+
+  test('a trackpad flick with a long tail moves one stop only', async ({ page }) => {
+    await page.goto('/');
+    await expect(page.locator('html.snap')).toBeAttached();
+    const vh = await page.evaluate(() => innerHeight);
+    await page.evaluate(async () => {
+      for (let d = 80; d > 1; d *= 0.965) {
+        dispatchEvent(new WheelEvent('wheel', { deltaY: d, cancelable: true, bubbles: true }));
+        await new Promise((r) => setTimeout(r, 16));
+      }
+    });
+    expect(await rest(page)).toBe(vh);
+  });
+
+  test('keys and nav links land on stops', async ({ page }) => {
+    await page.goto('/');
+    await expect(page.locator('html.snap')).toBeAttached();
+    await page.keyboard.press('ArrowDown');
+    expect(await rest(page)).toBe(await page.evaluate(() => innerHeight));
+    await page.locator('nav a[href="#experience"]').click();
+    await page.waitForTimeout(2200);
+    expect(await page.evaluate(() => Math.abs(document.querySelector('.exp')!.getBoundingClientRect().top))).toBeLessThan(2);
+  });
+
+  test.describe('touch', () => {
+    test.use({ hasTouch: true, isMobile: true, viewport: { width: 390, height: 780 } });
+    test('one swipe moves one stop', async ({ page }) => {
+      await page.goto('/');
+      await expect(page.locator('html.snap')).toBeAttached();
+      const cdp = await page.context().newCDPSession(page);
+      const swipe = async (from: number, to: number) => {
+        await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: 200, y: from }] });
+        for (let i = 1; i <= 8; i++) {
+          await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: 200, y: from + ((to - from) * i) / 8 }] });
+          await page.waitForTimeout(16);
+        }
+        await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+      };
+      await swipe(600, 350);
+      expect(await rest(page)).toBe(780);
+      await swipe(600, 350);
+      expect(await rest(page)).toBe(1560);
+      await swipe(300, 550);
+      expect(await rest(page)).toBe(780);
+    });
   });
 });

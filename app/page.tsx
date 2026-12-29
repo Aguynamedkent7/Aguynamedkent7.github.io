@@ -31,6 +31,8 @@ function Links({ p }: { p: Project }) {
 export default function Home() {
   return (
     <>
+      <link rel="preload" href="/helmet-poster.webp" as="image" fetchPriority="high" />
+      <link rel="preload" href="/helmet.bin" as="fetch" crossOrigin="anonymous" />
       <nav>
         <h1>{site.name}</h1>
         <a data-roll="" href="#projects">Projects</a>
@@ -47,7 +49,7 @@ export default function Home() {
           <div className="sheets">
             <section className="cover" data-liv="0">
               <div className="mast" aria-hidden="true">{site.masthead}</div>
-              <img className="poster" src="/helmet-poster.webp" alt="" width={782} height={900} />
+              <img className="poster" src="/helmet-poster.webp" alt="" width={782} height={900} fetchPriority="high" />
               <div className="line">
                 <p className="say">{site.role}</p>
                 <p>Open to remote junior roles.<span className="rub"> Rub the paint to see the stack underneath.</span></p>
