@@ -7,7 +7,7 @@ export const site = {
   email: 'butaya.kentvincent07@gmail.com',
   github: 'https://github.com/Aguynamedkent7',
   resume: '/resume.pdf',
-  contact: "I'm looking for junior full-stack, frontend or backend roles, remote first.",
+  contact: "I'm looking for junior full-stack, frontend or backend roles, remote first. Based in Cagayan de Oro, Philippines (UTC+8).",
 };
 
 export type Project = {

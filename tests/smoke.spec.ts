@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { experience, projects } from '../app/content';
+import { experience, projects, site } from '../app/content';
 
 test('page has every section, project and role as real text', async ({ page }) => {
   await page.goto('/');
@@ -136,5 +136,38 @@ test.describe('snapping', () => {
       await swipe(300, 550);
       expect(await rest(page)).toBe(780);
     });
+  });
+});
+
+test.describe('contact', () => {
+  for (const [width, height] of [[1440, 820], [1024, 768], [1093, 506], [390, 780], [360, 640]]) {
+    test(`everything sits on the visor at ${width}x${height}`, async ({ page }) => {
+      await page.setViewportSize({ width, height });
+      await page.goto('/');
+      await expect(page.locator('html.snap')).toBeAttached();
+      await page.locator('nav a[href="#contact"]').click();
+      await expect(page.locator('.end.lit')).toBeAttached();
+      await page.waitForTimeout(1500);
+      const out = await page.evaluate(() => {
+        const g = document.querySelector('.glass')!.getBoundingClientRect();
+        return [...document.querySelectorAll('.v h2, .v p, .mail .roll, .acts > *')].filter((e) => {
+          const b = e.getBoundingClientRect();
+          return b.left < Math.max(g.left, 0) || b.right > Math.min(g.right, innerWidth) || b.top < g.top || b.bottom > g.bottom;
+        }).length;
+      });
+      expect(out).toBe(0);
+    });
+  }
+
+  test('copies the email and says so', async ({ page, context }) => {
+    await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+    await page.goto('/');
+    await expect(page.locator('html.snap')).toBeAttached();
+    await page.locator('nav a[href="#contact"]').click();
+    await expect(page.locator('.end.lit')).toBeAttached();
+    await page.getByRole('button', { name: 'Copy email' }).click();
+    await expect(page.getByRole('button', { name: 'Copied' })).toBeVisible();
+    expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(site.email);
+    await expect(page.locator(`a[href="mailto:${site.email}"]`)).toBeVisible();
   });
 });

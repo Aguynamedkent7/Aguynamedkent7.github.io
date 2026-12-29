@@ -20,7 +20,7 @@ export function startMotion() {
   const mast = $('.mast'); mast.innerHTML = [...mast.textContent].map((c, i) => `<span><b style="--i:${i}">${c}</b></span>`).join(''); const ls = $$('.mast b').map((e, i) => ({ e, w: 75, to: 75, rest: [118, 106, 114, 106, 116, 112][i % 6] }));
   addEventListener('pointermove', e => { if (e.pointerType === 'mouse' && scrollY < innerHeight * .5) { const mx = e.clientX / innerWidth; ls.forEach((o, i) => { o.to = 100 + 25 * Math.exp(-(((i + .5) / 6 - mx) ** 2) / .03); }); } });
   ls.forEach((o, i) => setTimeout(() => { o.to = o.rest; }, RM ? 0 : 350 + i * 60));
-  const lane = $('.lane'), view = $('.view'), track = $('.track'), roads = $$('.road path'), pans = $$('[data-pan]'), still = $('.still i'), stillBox = $('.still'), nav = $('nav'), drive = $('.drive'), exp = $('.exp');
+  const lane = $('.lane'), view = $('.view'), track = $('.track'), roads = $$('.road path'), pans = $$('[data-pan]'), end = $('.end'), rig = $('.rig'), bars = $$('.glass i'), nav = $('nav'), drive = $('.drive'), exp = $('.exp');
   const heads = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) e.target.classList.add('wide'); }), { rootMargin: '0px 0px -25% 0px' }); $$('[data-stretch]').forEach(e => heads.observe(e));
   roads.forEach(p => { p.style.strokeDasharray = 1; p.style.strokeDashoffset = RM ? 0 : 1; });
 
@@ -28,12 +28,12 @@ export function startMotion() {
   const box = {}, N = $$('.job').length, STEP = .6;
   const measure = () => {
     box.vw = innerWidth; box.vh = view.offsetHeight; box.track = track.scrollWidth; box.W = Math.max(0, box.track - box.vw); lane.style.height = `${box.vh + box.W}px`; if (!RM) exp.style.height = `${box.vh * (1 + (N - 1) * STEP)}px`;
-    const top = e => e.getBoundingClientRect().top + scrollY; box.drive = top(drive) + drive.offsetHeight; box.lane = top(lane); box.exp = top(exp); box.still = top(stillBox); box.stillH = stillBox.offsetHeight; box.end = root.scrollHeight - innerHeight;
+    const top = e => e.getBoundingClientRect().top + scrollY; box.drive = top(drive) + drive.offsetHeight; box.lane = top(lane); box.exp = top(exp); box.contact = top(end); box.end = root.scrollHeight - innerHeight;
     box.pans = pans.map(e => { let x = 0, n = e; while (n && n !== track) { x += n.offsetLeft; n = n.offsetParent; } return { e, x, w: e.offsetWidth }; });
     box.legs = [...track.children].filter(e => e.matches('h2,.leg,.solo')).map((e, i) => i ? Math.min(box.W, Math.max(0, e.offsetLeft + e.offsetWidth / 2 - box.vw / 2)) : 0);
   };
   const set = (o, dt) => { if (Math.abs(o.to - o.w) < .3) return; o.w = damp(o.w, o.to, 7, dt); o.e.style.fontStretch = o.w.toFixed(1) + '%'; };
-  let last = performance.now(), cx = 0;
+  let last = performance.now(), cx = 0, gx = 0, px = .5; end.addEventListener('pointermove', e => { if (e.pointerType === 'mouse') px = e.clientX / innerWidth; });
   const tick = now => {
     requestAnimationFrame(tick); const dt = Math.min(.05, (now - last) / 1000), y = scrollY, vh = box.vh; last = now;
     vel = damp(vel, (y - ly) / Math.max(dt, .008) / 1000, 9, dt); ly = y;
@@ -43,7 +43,11 @@ export function startMotion() {
       if (!RM) roads.forEach((p, i) => { p.style.strokeDashoffset = 1 - clamp((box.vw * .82 + x * 1.02) / box.track + .02 - i * .012); });
       const s = clamp(vel * 1.2, -7, 7); box.pans.forEach(({ e, x: px, w }) => { const left = px - x; if (left > box.vw || left + w < 0) return; const c = (left + w / 2) / box.vw - .5, o = RM ? 1 : ease((1.02 - left / box.vw) / .55); e.firstElementChild.style.transform = `translate3d(${c * -4}%,0,0) scale(1.08)`; e.style.clipPath = o > .999 ? 'none' : `polygon(${(1 - o) * 78}% 0,100% 0,${100 - (1 - o) * 30}% 100%,${(1 - o) * 46}% 100%)`; e.style.transform = `skewX(${-s}deg)`; });
     }
-    if (y + vh > box.still) { const k = clamp((y + vh - box.still) / (vh + box.stillH)); still.style.transform = `translate3d(${mix(5, -5, k)}%,${mix(-7, 7, k)}%,0) scale(${mix(1.32, 1.12, k)})`; }
+    // Contact: the helmet settles in front of you, then a sweep of light writes the words on the visor
+    if (y + vh > box.contact) {
+      const k = clamp((y + vh - box.contact) / end.offsetHeight); if (k !== box.k) { box.k = k; if (!RM) rig.style.transform = `scale(${mix(1.45, 1, ease(k))})`; if (k > .8) end.classList.add('lit'); else if (k < .15) end.classList.remove('lit'); }
+      gx = damp(gx, px - .5, 4, dt); if (Math.abs(gx - box.gx) > .0005 || box.gx === undefined) { box.gx = gx; bars.forEach((b, i) => { b.style.transform = `translate3d(${gx * (i ? 420 : 300)}%,0,0)`; }); }
+    }
     const off = y > box.drive - 40; if (off !== box.off) { box.off = off; nav.classList.toggle('off', off); }
   };
 
@@ -76,7 +80,7 @@ export function startMotion() {
   const mp = [.3, .6], mt = [.3, .6]; exp.addEventListener('pointermove', e => { if (e.pointerType !== 'mouse') return; const b = wv.getBoundingClientRect(); mt[0] = (e.clientX - b.left) / b.width; mt[1] = 1 - (e.clientY - b.top) / b.height; });
   const title = $('h2', exp), fine = matchMedia('(pointer:fine)').matches; let l2 = performance.now(), first = true, bare = -.5, seen = '';
   const gear = now => {
-    requestAnimationFrame(gear); const dt = Math.min(.05, (now - l2) / 1000); l2 = now; const vh = box.vh, top = box.exp - scrollY; if (top > vh || scrollY > box.still) return;
+    requestAnimationFrame(gear); const dt = Math.min(.05, (now - l2) / 1000); l2 = now; const vh = box.vh, top = box.exp - scrollY; if (top > vh || scrollY > box.contact) return;
     if (!RM) {
       const p = clamp((scrollY - box.exp) / (STEP * vh), 0, N - 1); q = first || snap?.on ? p : damp(q, p, 10, dt); first = false;
       const lo = Math.floor(q), f = ease((q - lo - .28) / .44); jobs.forEach((j, i) => { const o = i === lo ? 1 - f : i === lo + 1 ? f : 0; if (j._o !== o) { j._o = o; j.style.setProperty('--o', o.toFixed(4)); } });
@@ -98,9 +102,14 @@ export function startMotion() {
     snap = startSnap({
       stops: () => { measure(); return [0, ...rooms.map(r => r.getBoundingClientRect().top + scrollY), ...box.legs.map(x => box.lane + x), ...jobs.map((_, i) => box.exp + i * STEP * box.vh), box.end].map(Math.round).filter((y, i, a) => !i || y - a[i - 1] > 8); },
       // Windows too short for a stop glide freely instead, so nothing can be cut off
-      fits: () => innerHeight >= (innerWidth > 820 ? 400 : 540) && rooms.every(r => r.firstElementChild.scrollHeight <= box.vh + 2) && $('.end').offsetHeight <= innerHeight && [...$$('.leg,.solo')].every(e => e.offsetHeight <= box.vh),
+      fits: () => innerHeight >= (innerWidth > 820 ? 400 : 540) && rooms.every(r => r.firstElementChild.scrollHeight <= box.vh + 2) && end.offsetHeight <= innerHeight && $('.v').offsetHeight <= innerHeight * .66 && [...$$('.leg,.solo')].every(e => e.offsetHeight <= box.vh),
     });
   } else addEventListener('resize', measure);
+  const copy = $('[data-copy]'), says = $('span', copy); let back = 0;
+  copy.onclick = async () => {
+    try { await navigator.clipboard.writeText(copy.dataset.copy); says.textContent = 'Copied'; } catch { getSelection().selectAllChildren($('.mail')); says.textContent = 'Email selected'; }
+    copy.classList.add('ok'); clearTimeout(back); back = setTimeout(() => { says.textContent = 'Copy email'; copy.classList.remove('ok'); }, 2200);
+  };
   const again = () => (snap ? snap.measure() : measure()); document.fonts.ready.then(again); addEventListener('load', again);
   const go = y => (snap?.on ? snap.to(Math.min(y, box.end)) : scrollTo({ top: y, behavior: RM ? 'auto' : 'smooth' }));
   $$('a[href^="#"]').forEach(a => { a.onclick = e => { e.preventDefault(); go({ '#projects': $('#projects').getBoundingClientRect().top + scrollY, '#experience': box.exp, '#contact': box.end }[a.hash]); }; });

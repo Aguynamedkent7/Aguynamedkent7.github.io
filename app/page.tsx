@@ -129,15 +129,26 @@ export default function Home() {
           </div>
         </section>
       </main>
-      <div className="still" role="img" aria-label="Close view of the back of the helmet"><i /></div>
-      <footer className="pg end" id="contact">
-        <h2 data-stretch="">Contact</h2>
-        <p data-rise="">{site.contact}</p>
-        <a className="mail" data-roll="" href={`mailto:${site.email}`}>{site.email}</a>
-        <p className="lk" style={{ marginTop: 20 }}>
-          <a data-roll="" href={site.github}>GitHub</a>
-          <a data-roll="" href={site.resume}>Résumé</a>
-        </p>
+      <footer className="end" id="contact">
+        <div className="rig" aria-hidden="true">
+          <div className="glass"><i /><i /></div>
+          <picture>
+            <source media="(max-aspect-ratio: 5/4)" srcSet="/visor-plain.webp" />
+            <img src="/visor.webp" alt="" width={1240} height={1000} loading="lazy" />
+          </picture>
+        </div>
+        <div className="v">
+          <h2>Contact</h2>
+          <p>{site.contact}</p>
+          <a className="mail" href={`mailto:${site.email}`} aria-label={`Email ${site.email}`}>
+            <span data-roll="">{site.email.split('@')[0]}</span><span data-roll="">{`@${site.email.split('@')[1]}`}</span>
+          </a>
+          <div className="acts">
+            <button className="btn" data-copy={site.email}><span aria-live="polite">Copy email</span></button>
+            <a data-roll="" href={site.resume}>Open résumé</a>
+            <a data-roll="" href={site.github}>GitHub</a>
+          </div>
+        </div>
       </footer>
       <Experience3D />
     </>
