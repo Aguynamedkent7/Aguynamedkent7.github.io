@@ -84,6 +84,37 @@ test.describe('snapping', () => {
     expect(await page.evaluate(() => Math.abs(document.querySelector('.exp')!.getBoundingClientRect().top))).toBeLessThan(2);
   });
 
+  test('a small laptop at 125% zoom still snaps, with every role in view', async ({ page }) => {
+    await page.setViewportSize({ width: 1093, height: 506 });
+    await page.goto('/');
+    await expect(page.locator('html.snap')).toBeAttached();
+    await page.mouse.move(400, 300);
+    await page.mouse.wheel(0, 120);
+    expect(await rest(page)).toBe(506);
+    for (let i = 0; i < experience.length; i++) {
+      await page.locator('.job button').nth(i).evaluate((b: HTMLElement) => b.click());
+      await page.waitForTimeout(1700);
+      expect(await page.locator('.job').last().evaluate((e) => e.getBoundingClientRect().bottom)).toBeLessThanOrEqual(506);
+    }
+  });
+
+  test('a window too short to snap glides instead of jumping', async ({ page }) => {
+    await page.setViewportSize({ width: 1000, height: 380 });
+    await page.goto('/');
+    await expect(page.locator('html.fx')).toBeAttached();
+    await expect(page.locator('html.snap')).not.toBeAttached();
+    await page.evaluate(() => {
+      const seen: number[] = [];
+      Object.assign(window, { seen });
+      addEventListener('scroll', () => seen.push(scrollY));
+    });
+    await page.mouse.move(400, 200);
+    await page.mouse.wheel(0, 200);
+    expect(await rest(page)).toBe(200);
+    const between = await page.evaluate(() => (window as unknown as { seen: number[] }).seen.filter((v) => v > 5 && v < 195).length);
+    expect(between).toBeGreaterThan(3);
+  });
+
   test.describe('touch', () => {
     test.use({ hasTouch: true, isMobile: true, viewport: { width: 390, height: 780 } });
     test('one swipe moves one stop', async ({ page }) => {

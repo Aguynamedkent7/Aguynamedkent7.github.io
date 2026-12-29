@@ -27,8 +27,24 @@ export function startSnap({ stops, fits }) {
     if (on && !moving() && !touch && Math.abs(ys[Math.min(i, ys.length - 1)] - scrollY) > 1) put(ys[Math.min(i, ys.length - 1)]);
   };
 
+  // Too short to snap: mouse wheel steps still glide. Trackpads are already smooth, so they are left alone.
+  let aim = null, pos = 0;
+  const coast = e => {
+    const d = e.deltaY * (e.deltaMode ? 40 : 1); if (Math.abs(d) < 50) { aim = null; return; }
+    e.preventDefault(); const idle = aim === null, end = root.scrollHeight - innerHeight; if (idle) pos = scrollY;
+    aim = Math.min(end, Math.max(0, (aim ?? pos) + d)); if (!idle) return; let last = 0;
+    const step = now => {
+      last ||= now;
+      // A key, a link or the scrollbar moved the page: let go
+      if (on || aim === null || Math.abs(scrollY - pos) > 3) { aim = null; return; }
+      pos += (aim - pos) * (1 - Math.exp(-9 * Math.min(.05, (now - last) / 1000))); last = now;
+      if (Math.abs(aim - pos) < .5) { put(aim); aim = null; return; } put(pos); requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  };
+
   addEventListener('wheel', e => {
-    if (!on || e.ctrlKey) return; e.preventDefault();
+    if (e.ctrlKey) return; if (!on) { coast(e); return; } e.preventDefault();
     const now = performance.now(), gap = now - lastWheel, size = Math.abs(e.deltaY) * (e.deltaMode ? 40 : 1), was = lastSize; lastWheel = now; lastSize = size;
     // Trackpads keep sending a fading tail after the fingers lift. Only a pause, a push or a steady mouse wheel counts.
     if (moving() || size < 4 || !(gap > 130 || size > was * 1.35 || (size >= 90 && size === was))) return;

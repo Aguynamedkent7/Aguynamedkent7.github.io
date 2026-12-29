@@ -97,8 +97,8 @@ export function startMotion() {
     const rooms = $$('.room');
     snap = startSnap({
       stops: () => { measure(); return [0, ...rooms.map(r => r.getBoundingClientRect().top + scrollY), ...box.legs.map(x => box.lane + x), ...jobs.map((_, i) => box.exp + i * STEP * box.vh), box.end].map(Math.round).filter((y, i, a) => !i || y - a[i - 1] > 8); },
-      // Short or zoomed-in windows scroll normally, so nothing can be cut off
-      fits: () => innerHeight >= 540 && rooms.every(r => r.firstElementChild.scrollHeight <= box.vh + 2) && $('.end').offsetHeight <= innerHeight && [...$$('.leg,.solo')].every(e => e.offsetHeight <= box.vh),
+      // Windows too short for a stop glide freely instead, so nothing can be cut off
+      fits: () => innerHeight >= (innerWidth > 820 ? 400 : 540) && rooms.every(r => r.firstElementChild.scrollHeight <= box.vh + 2) && $('.end').offsetHeight <= innerHeight && [...$$('.leg,.solo')].every(e => e.offsetHeight <= box.vh),
     });
   } else addEventListener('resize', measure);
   const again = () => (snap ? snap.measure() : measure()); document.fonts.ready.then(again); addEventListener('load', again);
