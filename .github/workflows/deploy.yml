@@ -23,6 +23,13 @@ jobs:
         run: npm install --legacy-peer-deps
       - name: Build with Next.js
         run: npx next build
+      # Serves the app sites at /gastosayo-web/ and /navisayo-web/ while GitHub Pages is off in their own
+      # repos. Once Pages is on there, those repos answer at the same addresses and this step can go.
+      - name: Add the app landing pages
+        run: |
+          for site in gastosayo-web navisayo-web; do
+            if git clone --depth 1 -b gh-pages "https://github.com/Aguynamedkent7/$site" "out/$site"; then rm -rf "out/$site/.git"; fi
+          done
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
         with:
